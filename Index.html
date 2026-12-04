@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Scrapbook Keepsake</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --bg-cream: #F6F1E7;
+    --bg-paper: #FFFDF8;
+    --kraft: #DFCBB0;
+    --kraft-dark: #CBB393;
+    --kraft-light: #E8D8C1;
+    --terracotta: #B85D43;
+    --terracotta-dark: #964630;
+    --terracotta-soft: #F0DCD5;
+    --ink: #2D2A26;
+    --ink-muted: #665E55;
+    --ink-light: #8C8276;
+    --sage: #6E7F5E;
+    --sage-soft: #E3EAE0;
+    --border-paper: #E2D9C8;
+    --font-serif: Georgia, "Times New Roman", Times, serif;
+    --font-hand: "Bradley Hand", "Segoe Print", "Comic Sans MS", "Chalkboard SE", cursive;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-cream);
+    background-image:
+      radial-gradient(rgba(184, 93, 67, 0.04) 1px, transparent 0),
+      radial-gradient(rgba(45, 42, 38, 0.03) 1px, transparent 0);
+    background-size: 28px 28px;
+    background-position: 0 0, 14px 14px;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* =========================================
+     1. KRAFT ENVELOPE OPENING SCREEN
+     ========================================= */
+  #envelope-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background-color: var(--bg-cream);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: opacity 0.75s ease, visibility 0.75s ease;
+  }
+
+  #envelope-screen.fade-out {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .envelope-intro-note {
+    font-family: var(--font-hand);
+    font-size: 1.45rem;
+    color: var(--ink-muted);
+    margin-bottom: 22px;
+    text-align: center;
+  }
+
+  .envelope-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 370px;
+    height: 245px;
+    background-color: var(--kraft);
+    border: 1px solid var(--kraft-dark);
+    border-radius: 10px;
+    box-shadow: 0 18px 38px rgba(45, 42, 38, 0.14), 0 4px 10px rgba(45, 42, 38, 0.06);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* Left & right envelope side folds */
+  .envelope-fold-left {
+    position: absolute;
+    inset: 0;
+    background-color: var(--kraft-light);
+    clip-path: polygon(0 0, 0 100%, 48% 52%);
+  }
+
+  .envelope-fold-right {
+    position: absolute;
+    inset: 0;
+    background-color: var(--kraft-light);
+    clip-path: polygon(100% 0, 100% 100%, 52% 52%);
+  }
+
+  /* Bottom envelope pocket */
+  .envelope-fold-bottom {
+    position: absolute;
+    inset: 0;
+    background-color: #D7C1A3;
+    clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+    border-top: 1px solid rgba(45, 42, 38, 0.08);
+  }
+
+  /* Top envelope flap */
+  .envelope-flap {
+    position: absolute;
+    inset: 0;
+    background-color: #CFB797;
+    clip-path: polygon(0 0, 100% 0, 50% 57%);
+    transform-origin: top center;
+    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 2;
+    box-shadow: 0 4px 10px rgba(45, 42, 38, 0.12);
+  }
+
+  .envelope-wrapper.is-opening .envelope-flap {
+    transform: rotateX(180deg);
+  }
+
+  .envelope-recipient {
+    position: absolute;
+    bottom: 16px;
+    left: 20px;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .envelope-recipient-label {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .envelope-recipient-name {
+    font-family: var(--font-hand);
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* Round Terracotta Wax Seal */
+  .wax-seal-btn {
+    position: absolute;
+    top: 48%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(circle at 35% 30%, #CC6E52 0%, #B85D43 62%, #91432D 100%);
+    color: #FFFDF8;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      0 8px 18px rgba(45, 42, 38, 0.28),
+      inset 0 2px 4px rgba(255, 255, 255, 0.28),
+      inset 0 -3px 6px rgba(60, 22, 12, 0.42);
+    animation: sealPulse 2.4s ease-in-out infinite;
+    transition: transform 0.25s ease, opacity 0.35s ease;
+  }
+
+  .wax-seal-btn:hover {
+    transform: translate(-50%, -50%) scale(1.07);
+  }
+
+  .wax-seal-btn:active {
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+
+  .wax-seal-ring {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 253, 248, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .wax-seal-text {
+    font-family: var(--font-hand);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+
+  @keyframes sealPulse {
+    0%, 100% {
+      box-shadow:
+        0 8px 18px rgba(45, 42, 38, 0.28),
+        0 0 0 0 rgba(184, 93, 67, 0.35),
+        inset 0 2px 4px rgba(255, 255, 255, 0.28);
+    }
+    50% {
+      box-shadow:
+        0 10px 22px rgba(45, 42, 38, 0.32),
+        0 0 0 11px rgba(184, 93, 67, 0),
+        inset 0 2px 4px rgba(255, 255, 255, 0.28);
+    }
+  }
+
+  /* =========================================
+     2. MAIN SCRAPBOOK CONTAINER
+     ========================================= */
+  #scrapbook-page {
+    display: none;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 44px 18px 96px;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  #scrapbook-page.is-visible {
+    display: block;
+    opacity: 1;
+  }
+
+  /* Scrapbook Header */
+  .scrapbook-header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .postage-badge {
+    display: inline-block;
+    background-color: var(--bg-paper);
+    border: 1.5px dashed var(--kraft-dark);
+    padding: 5px 14px;
+    border-radius: 4px;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sage);
+    box-shadow: 0 2px 8px rgba(45, 42, 38, 0.05);
+    margin-bottom: 16px;
+  }
+
+  .scrapbook-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.9rem, 5vw, 2.85rem);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .scrapbook-title-name {
+    display: block;
+    font-family: var(--font-hand);
+    font-size: clamp(2.5rem, 6.5vw, 3.6rem);
+    color: var(--terracotta);
+    margin-top: 4px;
+  }
+
+  .header-subtitle {
+    max-width: 460px;
+    margin: 14px auto 0;
+    font-size: 0.95rem;
+    color: var(--ink-muted);
+  }
+
+  /* Section Headings */
+  .section-heading {
+    text-align: center;
+    margin-bottom: 26px;
+  }
+
+  .section-heading h2 {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .section-heading p {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: var(--ink-light);
+    margin-top: 4px;
+  }
+
+  /* =========================================
+     3. POLAROID PHOTO WALL
+     ========================================= */
+  .polaroid-section {
+    margin-bottom: 56px;
+  }
+
+  .polaroid-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px 24px;
+    padding: 8px 6px;
+  }
+
+  @media (max-width: 600px) {
+    .polaroid-grid {
+      grid-template-columns: 1fr;
+      max-width: 340px;
+      margin: 0 auto;
+      gap: 32px;
+    }
+  }
+
+  .polaroid-card {
+    position: relative;
+    background-color: var(--bg-paper);
+    border: 1px solid var(--border-paper);
+    padding: 13px 13px 18px;
+    border-radius: 3px;
+    box-shadow: 0 10px 24px rgba(45, 42, 38, 0.11), 0 2px 6px rgba(45, 42, 38, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .polaroid-card:hover {
+    transform: rotate(0deg) scale(1.02) !important;
+    box-shadow: 0 16px 32px rgba(45, 42, 38, 0.16);
+    z-index: 5;
+  }
+
+  .polaroid-tilt-1 { transform: rotate(-2deg); }
+  .polaroid-tilt-2 { transform: rotate(1.8deg); }
+  .polaroid-tilt-3 { transform: rotate(1.4deg); }
+  .polaroid-tilt-4 { transform: rotate(-1.6deg); }
+
+  /* Washi Tape Strip */
+  .washi-tape {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    width: 86px;
+    height: 22px;
+    background-color: rgba(214, 198, 172, 0.78);
+    border-left: 1px dashed rgba(45, 42, 38, 0.12);
+    border-right: 1px dashed rgba(45, 42, 38, 0.12);
+    box-shadow: 0 1px 3px rgba(45, 42, 38, 0.08);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .washi-sage {
+    background-color: rgba(110, 127, 94, 0.32);
+    transform: translateX(-50%) rotate(2.5deg);
+  }
+
+  .washi-terracotta {
+    background-color: rgba(184, 93, 67, 0.28);
+    transform: translateX(-50%) rotate(-3deg);
+  }
+
+  .polaroid-photo-slot {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background-color: #EFE8DA;
+    border: 1px solid #E5DEC9;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .polaroid-photo-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+
+  .polaroid-photo-slot.has-photo img {
+    display: block;
+  }
+
+  .polaroid-photo-slot.has-photo .polaroid-placeholder {
+    display: none;
+  }
+
+  .polaroid-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    text-align: center;
+    color: var(--ink-muted);
+    transition: background-color 0.25s ease;
+  }
+
+  .polaroid-photo-slot:hover .polaroid-placeholder {
+    background-color: #E7DEC9;
+  }
+
+  .polaroid-placeholder-hint {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    color: var(--ink-light);
+    margin-top: 6px;
+  }
+
+  .polaroid-change-badge {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background-color: rgba(255, 253, 248, 0.92);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 99px;
+    border: 1px solid var(--border-paper);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  .polaroid-photo-slot.has-photo:hover .polaroid-change-badge {
+    opacity: 1;
+  }
+
+  .polaroid-caption {
+    margin-top: 12px;
+    font-family: var(--font-hand);
+    font-size: 1.35rem;
+    color: var(--ink);
+    text-align: center;
+    padding: 3px 6px;
+    border-radius: 4px;
+    outline: none;
+    cursor: text;
+    border: 1px solid transparent;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .polaroid-caption:hover,
+  .polaroid-caption:focus {
+    background-color: #F7F2E7;
+    border-color: var(--kraft-dark);
+  }
+
+  /* Decorative Divider */
+  .scrapbook-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 42px 0;
+  }
+
+  .scrapbook-divider-line {
+    height: 1px;
+    width: 70px;
+    background-color: var(--kraft-dark);
+  }
+
+  /* =========================================
+     4. FOLDED 'OPEN WHEN...' PAPER NOTES
+     ========================================= */
+  .notes-section {
+    max-width: 560px;
+    margin: 0 auto 56px;
+  }
+
+  .note-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .folded-note {
+    background-color: var(--bg-paper);
+    border: 1px solid var(--border-paper);
+    border-radius: 8px;
+    padding: 16px 20px;
+    box-shadow: 0 4px 12px rgba(45, 42, 38, 0.06);
+    cursor: pointer;
+    transition: border-color 0.25s ease, transform 0.2s ease;
+  }
+
+  .folded-note:hover {
+    border-color: var(--terracotta);
+  }
+
+  .folded-note-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .folded-note-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .note-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .folded-note-title {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .folded-note-arrow {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: var(--ink-light);
+    transition: transform 0.3s ease;
+  }
+
+  .folded-note.is-open .folded-note-arrow {
+    transform: rotate(180deg);
+  }
+
+  .folded-note-content {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.4s ease, opacity 0.35s ease, margin-top 0.3s ease;
+  }
+
+  .folded-note.is-open .folded-note-content {
+    max-height: 220px;
+    opacity: 1;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--kraft-dark);
+  }
+
+  .folded-note-text {
+    font-family: var(--font-hand);
+    font-size: 1.35rem;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+
+  /* =========================================
+     5. BIRTHDAY CAKE & CANDLE WISH SECTION
+     ========================================= */
+  .cake-section {
+    position: relative;
+    max-width: 580px;
+    margin: 0 auto;
+    background-color: var(--bg-paper);
+    border: 1px solid var(--border-paper);
+    border-radius: 12px;
+    padding: 34px 22px;
+    box-shadow: 0 8px 24px rgba(45, 42, 38, 0.08);
+    text-align: center;
+  }
+
+  .cake-eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+
+  .cake-title {
+    font-family: var(--font-serif);
+    font-size: 1.65rem;
+    color: var(--ink);
+    margin-top: 4px;
+  }
+
+  .cake-instruction {
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+    max-width: 400px;
+    margin: 6px auto 18px;
+  }
+
+  .cake-svg-wrap {
+    width: 210px;
+    height: 185px;
+    margin: 0 auto;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Gentle flicker animation for SVG flame */
+  #candle-flame {
+    transform-origin: 100px 35px;
+    animation: flameFlicker 1.2s ease-in-out infinite alternate;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  #candle-flame.is-out {
+    opacity: 0;
+    transform: scale(0);
+    animation: none;
+  }
+
+  @keyframes flameFlicker {
+    0% { transform: rotate(-3deg) scale(0.97); }
+    50% { transform: rotate(2.5deg) scale(1.04); }
+    100% { transform: rotate(-1.5deg) scale(1); }
+  }
+
+  .blow-btn-wrap {
+    max-width: 270px;
+    margin: 14px auto 0;
+  }
+
+  .blow-candle-btn {
+    position: relative;
+    width: 100%;
+    padding: 13px 20px;
+    border-radius: 99px;
+    border: 1.5px solid var(--terracotta);
+    background-color: var(--bg-cream);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    overflow: hidden;
+    user-select: none;
+    transition: transform 0.15s ease;
+  }
+
+  .blow-candle-btn:active {
+    transform: scale(0.97);
+  }
+
+  .blow-progress-bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 0%;
+    background-color: var(--terracotta-soft);
+    z-index: 1;
+  }
+
+  .blow-btn-text {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* =========================================
+     6. REVEALED LETTER & TEAR-OFF DATE COUPON
+     ========================================= */
+  #revealed-keepsake {
+    display: none;
+    margin-top: 32px;
+    padding-top: 28px;
+    border-top: 1px dashed var(--kraft-dark);
+    text-align: left;
+    animation: fadeSlideUp 0.7s ease forwards;
+  }
+
+  #revealed-keepsake.is-shown {
+    display: block;
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Lined Paper Birthday Letter */
+  .letter-sheet {
+    background-color: #FFFDF9;
+    border: 1px solid var(--border-paper);
+    border-radius: 6px;
+    padding: 22px 24px;
+    background-image: repeating-linear-gradient(
+      transparent,
+      transparent 31px,
+      rgba(140, 130, 118, 0.2) 31px,
+      rgba(140, 130, 118, 0.2) 32px
+    );
+    line-height: 32px;
+  }
+
+  .letter-salutation {
+    font-family: var(--font-hand);
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--terracotta);
+    margin-bottom: 4px;
+  }
+
+  .letter-body-text {
+    font-family: var(--font-hand);
+    font-size: 1.45rem;
+    color: var(--ink);
+    white-space: pre-line;
+  }
+
+  .letter-signoff {
+    font-family: var(--font-hand);
+    font-size: 1.55rem;
+    color: var(--ink);
+    text-align: right;
+    margin-top: 8px;
+  }
+
+  .letter-signoff span {
+    color: var(--terracotta);
+    font-weight: 700;
+  }
+
+  /* Tear-Off Date Coupon */
+  .date-coupon {
+    margin-top: 24px;
+    background-color: #F4ECE0;
+    border: 2px solid var(--kraft-dark);
+    border-radius: 10px;
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(45, 42, 38, 0.06);
+  }
+
+  @media (max-width: 540px) {
+    .date-coupon {
+      flex-direction: column;
+    }
+  }
+
+  .coupon-main {
+    flex: 1;
+    padding: 18px 20px;
+  }
+
+  .coupon-tag {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: 4px;
+  }
+
+  .coupon-title {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .coupon-desc {
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+
+  .coupon-stub {
+    position: relative;
+    width: 145px;
+    border-left: 2px dashed var(--kraft-dark);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background-color: #EFE5D6;
+  }
+
+  /* Semicircle ticket punch cutouts */
+  .coupon-stub::before,
+  .coupon-stub::after {
+    content: "";
+    position: absolute;
+    left: -10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: var(--bg-paper);
+    border: 1px solid var(--kraft-dark);
+  }
+
+  .coupon-stub::before { top: -10px; }
+  .coupon-stub::after { bottom: -10px; }
+
+  @media (max-width: 540px) {
+    .coupon-stub {
+      width: 100%;
+      border-left: none;
+      border-top: 2px dashed var(--kraft-dark);
+      flex-direction: row;
+      justify-content: space-between;
+    }
+    .coupon-stub::before,
+    .coupon-stub::after {
+      display: none;
+    }
+  }
+
+  .coupon-validity {
+    font-family: var(--font-hand);
+    font-size: 1.2rem;
+    color: var(--ink-muted);
+  }
+
+  .coupon-claim-btn {
+    margin-top: 8px;
+    padding: 7px 14px;
+    border-radius: 99px;
+    border: none;
+    background-color: var(--terracotta);
+    color: #FFFDF8;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  @media (max-width: 540px) {
+    .coupon-claim-btn {
+      margin-top: 0;
+    }
+  }
+
+  .coupon-claim-btn:hover {
+    background-color: var(--terracotta-dark);
+  }
+
+  .coupon-claim-btn.is-claimed {
+    background-color: var(--sage);
+  }
+
+  /* =========================================
+     7. FLOATING PENCIL BUTTON & CUSTOMIZE MODAL
+     ========================================= */
+  #customize-fab {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 40;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background-color: var(--bg-paper);
+    border: 1px solid var(--kraft-dark);
+    color: var(--ink-muted);
+    box-shadow: 0 4px 14px rgba(45, 42, 38, 0.14);
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+
+  #customize-fab.is-visible {
+    display: flex;
+  }
+
+  #customize-fab:hover {
+    color: var(--ink);
+    transform: scale(1.06);
+  }
+
+  #customize-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background-color: rgba(45, 42, 38, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  #customize-modal.is-open {
+    display: flex;
+  }
+
+  .modal-card {
+    background-color: var(--bg-paper);
+    border: 1px solid var(--kraft-dark);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 20px 44px rgba(45, 42, 38, 0.25);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-paper);
+  }
+
+  .modal-header h3 {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    color: var(--ink);
+  }
+
+  .modal-close-btn {
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    color: var(--ink-muted);
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 440px) {
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .form-label {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-bottom: 5px;
+  }
+
+  .form-input,
+  .form-textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--kraft-dark);
+    background-color: var(--bg-cream);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+  }
+
+  .form-input:focus,
+  .form-textarea:focus {
+    outline: none;
+    border-color: var(--terracotta);
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-paper);
+  }
+
+  .btn-secondary {
+    padding: 9px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--kraft-dark);
+    background-color: var(--bg-cream);
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    padding: 9px 18px;
+    border-radius: 6px;
+    border: none;
+    background-color: var(--terracotta);
+    color: #FFFDF8;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--terracotta-dark);
+  }
+
+  /* Pure JS Warm Confetti Canvas */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 70;
+  }
+
+  .scrapbook-footer {
+    text-align: center;
+    margin-top: 44px;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    color: var(--ink-light);
+  }
+</style>
+</head>
+<body>
+
+  <!-- Confetti Canvas (Self-Contained, Zero External Library Needed) -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- =========================================
+       1. CENTERED KRAFT PAPER ENVELOPE SCREEN
+       ========================================= -->
+  <section id="envelope-screen" aria-label="Birthday Envelope">
+    <p class="envelope-intro-note">A little handmade keepsake for you...</p>
+
+    <div id="envelope-box" class="envelope-wrapper">
+      <div class="envelope-fold-left"></div>
+      <div class="envelope-fold-right"></div>
+      <div class="envelope-fold-bottom"></div>
+      <div class="envelope-flap"></div>
+
+      <div class="envelope-recipient">
+        <span class="envelope-recipient-label">Especially For</span>
+        <span class="envelope-recipient-name recipient-name-text">My Love</span>
+      </div>
+
+      <button id="wax-seal" class="wax-seal-btn" onclick="openEnvelope()" aria-label="Tap to open envelope">
+        <div class="wax-seal-ring">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+          <span class="wax-seal-text">Tap to open</span>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================
+       2. MAIN SCRAPBOOK PAGE
+       ========================================= -->
+  <main id="scrapbook-page">
+
+    <!-- Header -->
+    <header class="scrapbook-header">
+      <div class="postage-badge" id="day-counter-badge">365 Days of Loving You</div>
+      <h1 class="scrapbook-title">
+        Happy Birthday,
+        <span class="scrapbook-title-name recipient-name-text">My Love</span>
+      </h1>
+      <!-- Hand-drawn underline SVG -->
+      <svg width="170" height="14" viewBox="0 0 170 14" fill="none" style="margin: 4px auto 0; display: block;">
+        <path d="M3 10C38 3 76 12 115 5C138 1 154 8 167 4" stroke="#B85D43" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <p class="header-subtitle">
+        I gathered a few of my favorite little memories, notes, and a birthday wish just for you.
+      </p>
+    </header>
+
+    <!-- Polaroid Photo Wall -->
+    <section class="polaroid-section">
+      <div class="section-heading">
+        <h2>Our Polaroid Wall</h2>
+        <p>Click any frame to add a photo, or click the handwriting below to edit captions</p>
+      </div>
+
+      <div class="polaroid-grid">
+
+        <!-- Polaroid 1 -->
+        <article class="polaroid-card polaroid-tilt-1">
+          <div class="washi-tape"></div>
+          <div class="polaroid-photo-slot" id="slot-0" onclick="triggerFileInput(0)">
+            <img id="img-0" alt="Memory 1">
+            <div class="polaroid-placeholder">
+              <!-- Cute Coffee & Hearts SVG Illustration -->
+              <svg width="74" height="64" viewBox="0 0 80 70" fill="none" stroke="#665E55" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 28h28v20a10 10 0 0 1-10 10h-8a10 10 0 0 1-10-10V28z" fill="#FFFDF8"/>
+                <path d="M46 32h6a6 6 0 0 1 0 12h-6"/>
+                <path d="M12 58h40"/>
+                <path d="M26 19c0-3 3-4 3-7M35 19c0-3 3-4 3-7" stroke="#B85D43"/>
+                <path d="M62 20c-2-2.5-6-2-7.5 1-1.5-3-5.5-3.5-7.5-1-2 2.5 0 6.5 7.5 11 7.5-4.5 9.5-8.5 7.5-11z" fill="#F0DCD5" stroke="#B85D43"/>
+              </svg>
+              <span class="polaroid-placeholder-hint">Tap to add photo</span>
+            </div>
+            <span class="polaroid-change-badge">Change photo</span>
+          </div>
+          <input type="file" id="file-0" accept="image/*" style="display:none" onchange="loadPhoto(event, 0)">
+          <div class="polaroid-caption" contenteditable="true" spellcheck="false">Where our story began</div>
+        </article>
+
+        <!-- Polaroid 2 -->
+        <article class="polaroid-card polaroid-tilt-2">
+          <div class="washi-tape washi-sage"></div>
+          <div class="polaroid-photo-slot" id="slot-1" onclick="triggerFileInput(1)">
+            <img id="img-1" alt="Memory 2">
+            <div class="polaroid-placeholder">
+              <!-- Cute Vintage Camera SVG Illustration -->
+              <svg width="74" height="64" viewBox="0 0 80 70" fill="none" stroke="#665E55" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="14" y="22" width="52" height="34" rx="6" fill="#FFFDF8"/>
+                <path d="M28 22l4-7h16l4 7"/>
+                <circle cx="40" cy="39" r="10" fill="#E3EAE0" stroke="#6E7F5E"/>
+                <circle cx="40" cy="39" r="4" fill="#FFFDF8"/>
+                <circle cx="57" cy="29" r="2" fill="#B85D43" stroke="none"/>
+              </svg>
+              <span class="polaroid-placeholder-hint">Tap to add photo</span>
+            </div>
+            <span class="polaroid-change-badge">Change photo</span>
+          </div>
+          <input type="file" id="file-1" accept="image/*" style="display:none" onchange="loadPhoto(event, 1)">
+          <div class="polaroid-caption" contenteditable="true" spellcheck="false">My favorite smile</div>
+        </article>
+
+        <!-- Polaroid 3 -->
+        <article class="polaroid-card polaroid-tilt-3">
+          <div class="washi-tape washi-terracotta"></div>
+          <div class="polaroid-photo-slot" id="slot-2" onclick="triggerFileInput(2)">
+            <img id="img-2" alt="Memory 3">
+            <div class="polaroid-placeholder">
+              <!-- Cute Wildflowers Bouquet SVG Illustration -->
+              <svg width="74" height="64" viewBox="0 0 80 70" fill="none" stroke="#665E55" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M40 58V26M40 58L28 32M40 58L52 32" stroke="#6E7F5E"/>
+                <circle cx="40" cy="21" r="6" fill="#F0DCD5" stroke="#B85D43"/>
+                <circle cx="26" cy="28" r="5" fill="#FFFDF8" stroke="#B85D43"/>
+                <circle cx="54" cy="28" r="5" fill="#E3EAE0" stroke="#6E7F5E"/>
+                <path d="M33 46c4 2 10 2 14 0" stroke="#B85D43"/>
+              </svg>
+              <span class="polaroid-placeholder-hint">Tap to add photo</span>
+            </div>
+            <span class="polaroid-change-badge">Change photo</span>
+          </div>
+          <input type="file" id="file-2" accept="image/*" style="display:none" onchange="loadPhoto(event, 2)">
+          <div class="polaroid-caption" contenteditable="true" spellcheck="false">Little everyday magic</div>
+        </article>
+
+        <!-- Polaroid 4 -->
+        <article class="polaroid-card polaroid-tilt-4">
+          <div class="washi-tape"></div>
+          <div class="polaroid-photo-slot" id="slot-3" onclick="triggerFileInput(3)">
+            <img id="img-3" alt="Memory 4">
+            <div class="polaroid-placeholder">
+              <!-- Cute Starry Sunset Hills SVG Illustration -->
+              <svg width="74" height="64" viewBox="0 0 80 70" fill="none" stroke="#665E55" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="14" y="16" width="52" height="40" rx="5" fill="#FFFDF8"/>
+                <circle cx="52" cy="27" r="5" fill="#F0DCD5" stroke="#B85D43"/>
+                <path d="M14 48c10-8 20-8 30 0s16 6 22 1v7H14v-8z" fill="#E3EAE0" stroke="#6E7F5E"/>
+                <path d="M26 25l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z" fill="#B85D43" stroke="none"/>
+              </svg>
+              <span class="polaroid-placeholder-hint">Tap to add photo</span>
+            </div>
+            <span class="polaroid-change-badge">Change photo</span>
+          </div>
+          <input type="file" id="file-3" accept="image/*" style="display:none" onchange="loadPhoto(event, 3)">
+          <div class="polaroid-caption" contenteditable="true" spellcheck="false">Here is to many more</div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Divider -->
+    <div class="scrapbook-divider" aria-hidden="true">
+      <span class="scrapbook-divider-line"></span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#B85D43">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      <span class="scrapbook-divider-line"></span>
+    </div>
+
+    <!-- Folded 'Open When...' Paper Notes -->
+    <section class="notes-section">
+      <div class="section-heading">
+        <h2>Folded Paper Notes</h2>
+        <p>Tap each folded note to open and read</p>
+      </div>
+
+      <div class="note-list">
+        <div class="folded-note" onclick="toggleNote(this)">
+          <div class="folded-note-header">
+            <div class="folded-note-title-wrap">
+              <span class="note-dot" style="background-color: #B85D43;"></span>
+              <span class="folded-note-title">Open when you need a smile</span>
+            </div>
+            <span class="folded-note-arrow">▼</span>
+          </div>
+          <div class="folded-note-content">
+            <p class="folded-note-text">
+              Just a gentle reminder that your laugh is my favorite sound in the entire world. Even on your busiest days, you make everything around you feel warmer and brighter.
+            </p>
+          </div>
+        </div>
+
+        <div class="folded-note" onclick="toggleNote(this)">
+          <div class="folded-note-header">
+            <div class="folded-note-title-wrap">
+              <span class="note-dot" style="background-color: #6E7F5E;"></span>
+              <span class="folded-note-title">Open when you want to know why I adore you</span>
+            </div>
+            <span class="folded-note-arrow">▼</span>
+          </div>
+          <div class="folded-note-content">
+            <p class="folded-note-text">
+              I love the kindness in your heart, the way your eyes light up when you talk about things you care about, and how effortlessly you feel like home to me.
+            </p>
+          </div>
+        </div>
+
+        <div class="folded-note" onclick="toggleNote(this)">
+          <div class="folded-note-header">
+            <div class="folded-note-title-wrap">
+              <span class="note-dot" style="background-color: #C79A5B;"></span>
+              <span class="folded-note-title">Open when you wonder what the future holds</span>
+            </div>
+            <span class="folded-note-arrow">▼</span>
+          </div>
+          <div class="folded-note-content">
+            <p class="folded-note-text">
+              More slow mornings, spontaneous drives, inside jokes, and me standing right beside you cheering for every single dream you chase this year.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Birthday Cake & Candle Wish -->
+    <section class="cake-section">
+      <div class="washi-tape washi-sage"></div>
+
+      <span class="cake-eyebrow">Make a Wish</span>
+      <h2 class="cake-title">Blow Out Your Birthday Candle</h2>
+      <p class="cake-instruction" id="cake-status-text">
+        Close your eyes, make a wish, and press &amp; hold the button (or tap the flame) to blow it out.
+      </p>
+
+      <!-- Hand-drawn Style Birthday Cake SVG -->
+      <div class="cake-svg-wrap" onclick="quickBlowCandle()" title="Tap or hold button below to blow out candle">
+        <svg viewBox="0 0 200 180" width="100%" height="100%">
+          <!-- Plate -->
+          <ellipse cx="100" cy="162" rx="82" ry="9" fill="#E8DFD1" stroke="#2D2A26" stroke-width="1.6"/>
+          <!-- Bottom Tier -->
+          <path d="M36 116 H164 V154 C164 159 159 162 154 162 H46 C41 162 36 159 36 154 Z" fill="#F0DCD5" stroke="#2D2A26" stroke-width="1.7"/>
+          <!-- Decorative Wave -->
+          <path d="M36 125 Q49 135 62 125 T88 125 T114 125 T140 125 T164 125" fill="none" stroke="#B85D43" stroke-width="2" stroke-linecap="round"/>
+          <!-- Top Tier -->
+          <rect x="54" y="76" width="92" height="40" rx="4" fill="#FFFDF8" stroke="#2D2A26" stroke-width="1.7"/>
+          <!-- Sage Frosting -->
+          <path d="M54 84 Q65 93 77 84 T100 84 T123 84 T146 84" fill="none" stroke="#6E7F5E" stroke-width="2" stroke-linecap="round"/>
+          <!-- Berries -->
+          <circle cx="72" cy="73" r="3.5" fill="#B85D43"/>
+          <circle cx="100" cy="73" r="3.5" fill="#B85D43"/>
+          <circle cx="128" cy="73" r="3.5" fill="#B85D43"/>
+          <!-- Candle -->
+          <rect x="95" y="42" width="10" height="34" rx="2" fill="#E8DFD1" stroke="#2D2A26" stroke-width="1.6"/>
+          <line x1="95" y1="50" x2="105" y2="55" stroke="#B85D43" stroke-width="1.6"/>
+          <line x1="95" y1="60" x2="105" y2="65" stroke="#B85D43" stroke-width="1.6"/>
+          <!-- Wick -->
+          <line x1="100" y1="42" x2="100" y2="35" stroke="#2D2A26" stroke-width="1.6" stroke-linecap="round"/>
+          <!-- Flame -->
+          <g id="candle-flame">
+            <path d="M100 13 C108 22 108 32 100 35 C92 32 92 22 100 13 Z" fill="#D98A3C"/>
+            <path d="M100 20 C104 25 104 31 100 33 C96 31 96 25 100 20 Z" fill="#FFF3CC"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="blow-btn-wrap" id="blow-btn-container">
+        <button
+          id="blow-btn"
+          class="blow-candle-btn"
+          onmousedown="startHoldBlow()"
+          onmouseup="stopHoldBlow()"
+          onmouseleave="stopHoldBlow()"
+          ontouchstart="startHoldBlow(event)"
+          ontouchend="stopHoldBlow()"
+        >
+          <span class="blow-progress-bar" id="blow-bar"></span>
+          <span class="blow-btn-text" id="blow-btn-label">Hold to Blow Candle</span>
+        </button>
+      </div>
+
+      <!-- Revealed Birthday Letter & Tear-Off Date Coupon -->
+      <div id="revealed-keepsake">
+        <div class="letter-sheet">
+          <p class="letter-salutation">Dearest <span class="recipient-name-text">My Love</span>,</p>
+          <p class="letter-body-text" id="letter-content-display">Happy Birthday to the person who makes every ordinary day feel extraordinary! Thank you for your warmth, your patience, and the joy you bring into my life. May this new year bring you endless happiness and every dream your heart holds.</p>
+          <p class="letter-signoff">Always yours, <span class="sender-name-text">Your Love</span></p>
+        </div>
+
+        <!-- Tear-Off Date Coupon -->
+        <div class="date-coupon">
+          <div class="coupon-main">
+            <span class="coupon-tag">Birthday Keepsake Ticket</span>
+            <h3 class="coupon-title" id="coupon-title-display">One Cozy Dinner Date &amp; Dessert</h3>
+            <p class="coupon-desc" id="coupon-desc-display">Good for your favorite meal, zero dishes, and my undivided attention whenever you say the word.</p>
+          </div>
+          <div class="coupon-stub">
+            <span class="coupon-validity">No Expiry</span>
+            <button class="coupon-claim-btn" id="claim-coupon-btn" onclick="claimCoupon()">Keep Ticket</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="scrapbook-footer">
+      Made by hand with love for <span class="recipient-name-text">My Love</span>
+    </footer>
+  </main>
+
+  <!-- =========================================
+       3. SUBTLE FLOATING PENCIL BUTTON & MODAL
+       ========================================= -->
+  <button id="customize-fab" onclick="openModal()" title="Customize Scrapbook" aria-label="Customize Scrapbook">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20h9"/>
+      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+    </svg>
+  </button>
+
+  <div id="customize-modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-heading">Personalize Keepsake</h3>
+        <button class="modal-close-btn" onclick="closeModal()" aria-label="Close">&times;</button>
+      </div>
+
+      <form onsubmit="applyCustomizations(event)">
+        <div class="form-row form-group">
+          <div>
+            <label class="form-label" for="input-recipient">Recipient Name</label>
+            <input class="form-input" type="text" id="input-recipient" placeholder="My Love">
+          </div>
+          <div>
+            <label class="form-label" for="input-sender">Your Name</label>
+            <input class="form-input" type="text" id="input-sender" placeholder="Your Love">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-start-date">Relationship Start Date</label>
+          <input class="form-input" type="date" id="input-start-date">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-letter">Birthday Letter Message</label>
+          <textarea class="form-textarea" id="input-letter" rows="4"></textarea>
+        </div>
+
+        <div class="form-row form-group">
+          <div>
+            <label class="form-label" for="input-coupon-title">Date Coupon Title</label>
+            <input class="form-input" type="text" id="input-coupon-title">
+          </div>
+          <div>
+            <label class="form-label" for="input-coupon-desc">Date Coupon Offer</label>
+            <input class="form-input" type="text" id="input-coupon-desc">
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+  // Pure in-memory state (zero localStorage/sessionStorage calls)
+  var defaultStartDate = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+  var keepsakeState = {
+    recipientName: "My Love",
+    senderName: "Your Love",
+    startDate: defaultStartDate,
+    letterText: "Happy Birthday to the person who makes every ordinary day feel extraordinary! Thank you for your warmth, your patience, and the joy you bring into my life. May this new year bring you endless happiness and every dream your heart holds.",
+    couponTitle: "One Cozy Dinner Date & Dessert",
+    couponDesc: "Good for your favorite meal, zero dishes, and my undivided attention whenever you say the word."
+  };
+
+  function renderState() {
+    var recEls = document.querySelectorAll('.recipient-name-text');
+    for (var i = 0; i < recEls.length; i++) {
+      recEls[i].textContent = keepsakeState.recipientName;
+    }
+
+    var senEls = document.querySelectorAll('.sender-name-text');
+    for (var j = 0; j < senEls.length; j++) {
+      senEls[j].textContent = keepsakeState.senderName;
+    }
+
+    // Calculate days together
+    var badge = document.getElementById('day-counter-badge');
+    if (keepsakeState.startDate) {
+      var parts = keepsakeState.startDate.split('-');
+      var startObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      var todayObj = new Date();
+      var diffMs = todayObj.getTime() - startObj.getTime();
+      var days = Math.max(1, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
+      badge.textContent = days.toLocaleString() + " Days of Loving You";
+    } else {
+      badge.textContent = "Celebrating You Today";
+    }
+
+    document.getElementById('letter-content-display').textContent = keepsakeState.letterText;
+    document.getElementById('coupon-title-display').textContent = keepsakeState.couponTitle;
+    document.getElementById('coupon-desc-display').textContent = keepsakeState.couponDesc;
+  }
+
+  // 1. Open Kraft Envelope
+  function openEnvelope() {
+    var envBox = document.getElementById('envelope-box');
+    var seal = document.getElementById('wax-seal');
+    var screen = document.getElementById('envelope-screen');
+    var page = document.getElementById('scrapbook-page');
+    var fab = document.getElementById('customize-fab');
+
+    seal.style.opacity = '0';
+    envBox.classList.add('is-opening');
+
+    setTimeout(function() {
+      screen.classList.add('fade-out');
+      page.classList.add('is-visible');
+      fab.classList.add('is-visible');
+    }, 550);
+  }
+
+  // 2. Polaroid Local Photo Selection
+  function triggerFileInput(index) {
+    var input = document.getElementById('file-' + index);
+    if (input) {
+      input.click();
+    }
+  }
+
+  function loadPhoto(event, index) {
+    var files = event.target.files;
+    if (!files || !files[0]) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = document.getElementById('img-' + index);
+      var slot = document.getElementById('slot-' + index);
+      img.src = e.target.result;
+      slot.classList.add('has-photo');
+    };
+    reader.readAsDataURL(files[0]);
+  }
+
+  // 3. Folded Notes Accordion
+  function toggleNote(card) {
+    card.classList.toggle('is-open');
+  }
+
+  // 4. Birthday Candle Blow-Out Interaction
+  var blowTimer = null;
+  var blowProgress = 0;
+  var isCandleOut = false;
+
+  function startHoldBlow(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (isCandleOut) return;
+
+    clearInterval(blowTimer);
+    blowTimer = setInterval(function() {
+      blowProgress += 5;
+      if (blowProgress > 100) blowProgress = 100;
+      document.getElementById('blow-bar').style.width = blowProgress + '%';
+      document.getElementById('blow-btn-label').textContent = 'Blowing... ' + blowProgress + '%';
+
+      if (blowProgress >= 100) {
+        clearInterval(blowTimer);
+        extinguishCandle();
+      }
+    }, 40);
+  }
+
+  function stopHoldBlow() {
+    if (isCandleOut) return;
+    clearInterval(blowTimer);
+    blowProgress = 0;
+    document.getElementById('blow-bar').style.width = '0%';
+    document.getElementById('blow-btn-label').textContent = 'Hold to Blow Candle';
+  }
+
+  function quickBlowCandle() {
+    if (!isCandleOut) {
+      extinguishCandle();
+    }
+  }
+
+  function extinguishCandle() {
+    isCandleOut = true;
+    clearInterval(blowTimer);
+    document.getElementById('candle-flame').classList.add('is-out');
+    document.getElementById('blow-btn-container').style.display = 'none';
+    document.getElementById('cake-status-text').textContent = 'Wish made! Happy Birthday, ' + keepsakeState.recipientName + '.';
+
+    var keepsake = document.getElementById('revealed-keepsake');
+    keepsake.classList.add('is-shown');
+
+    launchWarmConfetti();
+
+    setTimeout(function() {
+      keepsake.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 200);
+  }
+
+  function claimCoupon() {
+    var btn = document.getElementById('claim-coupon-btn');
+    btn.textContent = 'Saved ✓';
+    btn.classList.add('is-claimed');
+    launchWarmConfetti();
+  }
+
+  // 5. Self-Contained Warm Paper Confetti Animation
+  function launchWarmConfetti() {
+    var canvas = document.getElementById('confetti-canvas');
+    var ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    var colors = ['#B85D43', '#6E7F5E', '#D4A359', '#DFCBB0', '#964630'];
+    var pieces = [];
+
+    for (var i = 0; i < 85; i++) {
+      pieces.push({
+        x: canvas.width * 0.5 + (Math.random() - 0.5) * 160,
+        y: canvas.height * 0.55,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -Math.random() * 10 - 4,
+        w: Math.random() * 8 + 5,
+        h: Math.random() * 5 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.2
+      });
+    }
+
+    var frameCount = 0;
+    function step() {
+      frameCount++;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (var i = 0; i < pieces.length; i++) {
+        var p = pieces[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28; // gravity
+        p.vx *= 0.99;
+        p.rot += p.vRot;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+
+      if (frameCount < 130) {
+        requestAnimationFrame(step);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  // 6. Customize Modal Handlers
+  function openModal() {
+    document.getElementById('input-recipient').value = keepsakeState.recipientName;
+    document.getElementById('input-sender').value = keepsakeState.senderName;
+    document.getElementById('input-start-date').value = keepsakeState.startDate;
+    document.getElementById('input-letter').value = keepsakeState.letterText;
+    document.getElementById('input-coupon-title').value = keepsakeState.couponTitle;
+    document.getElementById('input-coupon-desc').value = keepsakeState.couponDesc;
+    document.getElementById('customize-modal').classList.add('is-open');
+  }
+
+  function closeModal() {
+    document.getElementById('customize-modal').classList.remove('is-open');
+  }
+
+  function applyCustomizations(e) {
+    e.preventDefault();
+    var rec = document.getElementById('input-recipient').value.trim();
+    var sen = document.getElementById('input-sender').value.trim();
+    var dt = document.getElementById('input-start-date').value;
+    var letTxt = document.getElementById('input-letter').value.trim();
+    var cTitle = document.getElementById('input-coupon-title').value.trim();
+    var cDesc = document.getElementById('input-coupon-desc').value.trim();
+
+    if (rec) keepsakeState.recipientName = rec;
+    if (sen) keepsakeState.senderName = sen;
+    if (dt) keepsakeState.startDate = dt;
+    if (letTxt) keepsakeState.letterText = letTxt;
+    if (cTitle) keepsakeState.couponTitle = cTitle;
+    if (cDesc) keepsakeState.couponDesc = cDesc;
+
+    renderState();
+    closeModal();
+  }
+
+  // Initialize synchronously
+  renderState();
+</script>
+</body>
+</html>
